@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Game/Scenes/MainMenu.unity
+    guid: 9a0922d43bf15fa4991c1bf5ac7b31b6
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level01.unity
+    guid: 0f3c68beb5525644c9023f402dc0b533
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level02.unity
+    guid: 8081a5630a4e7c04e89ac2eac15105f3
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level03.unity
+    guid: e93cc8f9da31fcc4c879e3f120beb70e
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level04.unity
+    guid: f47a8108e6c79c64c95d09d31537937c
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level05.unity
+    guid: b66cc32ea5c270240bd0a3a859fc9828
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level06.unity
+    guid: 5600fe6e75cb79d4db6c3fa5514e9295
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level07.unity
+    guid: f114b03f769ef9c419ec5af813e7cfe4
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level08.unity
+    guid: a52efd7169eba1941b6b5eb96a80e9d8
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level09.unity
+    guid: b5bfb896a6228854ba71a7258bbbab83
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level10.unity
+    guid: f57077e6d012bad4da7db18335efe49a
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level11.unity
+    guid: da04021d1f4112540b88111749dfe68f
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level12.unity
+    guid: d6b012ea9a959d249a43f7187fa456be
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level13.unity
+    guid: 67301871b18982c4686aa47d400ece47
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level14.unity
+    guid: 9eddbf4496d768847b72952a77c87801
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level15.unity
+    guid: 222acdb883929a04c8fc352b762aee06
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level16.unity
+    guid: adc14b914dd8d084f99c2c07eb79e52a
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level17.unity
+    guid: a1a65c017a27bb945b56df30621f936c
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level18.unity
+    guid: 6825947238a27e94c8b212ba84255cee
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level19.unity
+    guid: 1ec024aa0af43534ea90a210fab27d07
+  - enabled: 1
+    path: Assets/_Game/Scenes/Level20.unity
+    guid: c6e9d375b6b290b47a80fca2accceda4
+  m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0
