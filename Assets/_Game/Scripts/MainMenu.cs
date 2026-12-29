@@ -145,7 +145,7 @@ namespace MadBajaj
                 else if (!Save.OwnsSkin(i)) { var o = UIKit.Img(b.transform, "lock", Color.white.Alpha(.85f)); UIKit.Stretch(o.rectTransform, 28); }
             }
 
-            var name = UIKit.Text(page, GameConfig.SkinName(preview), 60, Color.white); name.rectTransform.Place(.5f, 0, -300, 322, 560, 80);
+            var name = UIKit.Text(page, GameConfig.SkinName(preview), 60, Color.white); name.rectTransform.Place(.5f, 0, -335, 322, 560, 80);
             bool own = Save.OwnsSkin(preview), used = Save.Skin == preview; int price = GameConfig.SkinPrices[preview];
             var act = UIKit.Button(page, used ? T("DIPAKAI", "EQUIPPED") : own ? T("PAKAI", "USE") : price.ToString(), used ? "check" : own ? null : "coin",
                 used ? UIKit.Grey : own || Save.Coins >= price ? UIKit.Green : UIKit.Grey, () =>
@@ -158,7 +158,7 @@ namespace MadBajaj
                 }
                 Save.Skin = preview; PlayerPrefs.Save(); Garage();
             }, 54);
-            act.RT().Place(.5f, 0, 200, 312, 380, 116);
+            act.RT().Place(.5f, 0, 150, 312, 380, 116);
             FreeCoins(page).RT().Place(0, 1, 40, -180, 400, 116);
         }
 

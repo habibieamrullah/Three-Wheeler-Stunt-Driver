@@ -31,8 +31,10 @@ Material:
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses:
+  - MOTIONVECTORS
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -96,7 +98,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 0.7607843, b: 0.101960786, a: 1}
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 1, g: 0.7607843, b: 0.101960756, a: 1}
     - _EmissionColor: {r: 0.55, g: 0.3, b: 0, a: 1}
     - _SpecColor: {r: 0.4, g: 0.4, b: 0.4, a: 0.4}
   m_BuildTextureStacks: []

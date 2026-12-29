@@ -13,8 +13,8 @@ namespace MadBajaj
     /// </summary>
     public class AutoTest : MonoBehaviour
     {
-        string outFile, shots; int from, to; float speed;
-        float stuntHold; bool trick;
+        string outFile, shots; int from, to, steps, super; float speed;
+        float stuntHold; bool trick, noStunt; float[] crashes = new float[0];
 
         static string Arg(string name)
         {
@@ -29,7 +29,16 @@ namespace MadBajaj
             AdsManager.Disabled = true;
             var t = new GameObject("AutoTest").AddComponent<AutoTest>(); DontDestroyOnLoad(t.gameObject);
             var p = range.Split('-'); t.from = int.Parse(p[0]); t.to = int.Parse(p[p.Length - 1]);
-            t.outFile = Arg("-out") ?? "autotest.txt"; t.shots = Arg("-shots"); t.speed = float.Parse(Arg("-speed") ?? "4");
+            t.outFile = Arg("-out") ?? "autotest.txt"; t.shots = Arg("-shots"); t.speed = float.Parse(Arg("-speed") ?? "4"); t.steps = int.Parse(Arg("-steps") ?? "6"); t.super = int.Parse(Arg("-super") ?? "1");
+            t.noStunt = Arg("-nostunt") != null;
+            // "-crash 0.4,0.85": crash on purpose there, to prove every level can be finished from its checkpoints
+            if (Arg("-crash") != null) t.crashes = Array.ConvertAll(Arg("-crash").Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture));
+            if (Arg("-lang") != null) Save.Indonesian = Arg("-lang") == "id";
+            if (Arg("-demo") != null) // a mid-game profile for store screenshots
+            {
+                Save.Coins = 2450; Save.Unlocked = 14; for (int i = 1; i < 14; i++) Save.SetStars(i, i % 4 == 0 ? 2 : 3);
+                for (int i = 1; i < 5; i++) Save.OwnSkin(i); Save.Skin = int.Parse(Arg("-demo")); Save.SetUpgrade(0, 3); Save.SetUpgrade(1, 2); Save.SetUpgrade(2, 4);
+            }
             Application.runInBackground = true;
         }
 
@@ -40,7 +49,7 @@ namespace MadBajaj
             if (shots == null) yield break;
             Directory.CreateDirectory(shots);
             yield return new WaitForEndOfFrame();
-            ScreenCapture.CaptureScreenshot(Path.Combine(shots, name + ".png"));
+            ScreenCapture.CaptureScreenshot(Path.Combine(shots, name + ".png"), super);
             yield return null; yield return null;
         }
 
@@ -59,19 +68,21 @@ namespace MadBajaj
             {
                 yield return SceneManager.LoadSceneAsync(GameConfig.SceneOf(lv));
                 yield return null;
-                var gm = GameManager.I; float start = Time.time; int next = 1; bool air = false, fail = false; string deaths = ""; int d = 0;
+                var gm = GameManager.I; float start = Time.time; int next = 1, airs = 0, crash = 0; bool air = false, fail = false; string deaths = ""; int d = 0;
                 Time.timeScale = speed;
                 while (!gm.Finished && !fail)
                 {
                     if (gm.Playing) Time.timeScale = speed;
+                    if (crash < crashes.Length && gm.Playing && gm.Progress > crashes[crash]) { crash++; gm.Crash(); }
                     if (gm.Deaths > d) { d = gm.Deaths; deaths += " " + Mathf.RoundToInt(gm.Progress * gm.path.Length); }
                     if (gm.Lives <= 0 && !gm.Playing) { yield return new WaitForSeconds(1.2f); gm.Revive(); }
                     fail = Time.time - start > 170 || d > 14;
-                    if (shots != null && gm.Playing && gm.Progress > next / 6f) { yield return Shot($"L{lv:00}_{next}"); next++; }
-                    if (shots != null && !air && gm.Playing && gm.Car.AirTime > .7f) { air = true; yield return Shot($"L{lv:00}_air"); }
+                    if (shots != null && gm.Playing && gm.Progress > next / (float)steps) { yield return Shot($"L{lv:00}_{next}"); next++; }
+                    if (gm.Car.Grounded) air = false;
+                    if (shots != null && !air && gm.Playing && gm.Car.AirTime > .55f) { air = true; yield return Shot($"L{lv:00}_air{++airs}"); }
                     yield return null;
                 }
-                Log($"L{lv:00} {(gm.Finished ? "OK  " : "FAIL")} time={gm.Clock:0.0} par={gm.parTime:0} len={gm.path.Length:0} progress={gm.Progress:P0} coins={gm.coins.Collected}/{gm.coins.Total} stunts={gm.StuntCount} score={gm.StuntScore} deaths={gm.Deaths} at[{deaths}]");
+                Log($"L{lv:00} {(gm.Finished ? "OK  " : "FAIL")} time={gm.Clock:0.0} par={gm.parTime:0} len={gm.path.Length:0} progress={gm.Progress:P0} coins={gm.coins.Collected}/{gm.coins.Total} stunts={gm.StuntCount} score={gm.StuntScore} deaths={gm.Deaths} resets={gm.Resets} at[{deaths}]");
                 if (shots != null && gm.Finished && lv == from) { yield return new WaitForSecondsRealtime(4f); yield return Shot("result"); }
             }
             Log("DONE"); Application.Quit();
@@ -97,7 +108,7 @@ namespace MadBajaj
             if (car.Grounded) { trick = false; car.Stunt = car.Throttle < 0; }
             else
             {
-                if (car.AirTime < .15f && car.Body.linearVelocity.y > 6.5f) trick = true;
+                if (car.AirTime < .15f && !noStunt && car.Body.linearVelocity.y > 6.5f) trick = true;
                 car.Stunt = trick && Mathf.Abs(car.PitchTurned) < 300f;
                 if (car.Stunt) car.Steer = 0;
             }

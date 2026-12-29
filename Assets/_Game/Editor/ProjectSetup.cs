@@ -17,6 +17,8 @@ namespace MadBajaj.EditorTools
     public static class ProjectSetup
     {
         public const string AdMobAndroidAppId = "ca-app-pub-5796843895531667~7332994417";
+        /// <summary>Permanent once the app is uploaded to Google Play.</summary>
+        public const string PackageName = "com.ciihuy.madbajaiy";
         const string Gen = Kit.Root + "/";
 
         [MenuItem("Tools/Mad Bajaj/Rebuild All Levels (overwrites scenes)")]
@@ -33,7 +35,6 @@ namespace MadBajaj.EditorTools
             var (car, display) = Bajaj(kit);
             Assets(kit, car);
             AssetDatabase.SaveAssets();
-            Icon(display);
             var gen = new LevelGenerator(kit, profile);
             for (int i = 1; i <= GameConfig.LevelCount; i++) gen.Level(i);
             gen.Menu(display);
@@ -90,7 +91,7 @@ namespace MadBajaj.EditorTools
         static void Player()
         {
             PlayerSettings.companyName = "CiihuyCom Games"; PlayerSettings.productName = "Mad Bajaj"; PlayerSettings.bundleVersion = "2.0.0"; PlayerSettings.colorSpace = ColorSpace.Linear;
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.CiihuyComGames.MadBajaj");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageName);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25; PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto; PlayerSettings.Android.forceInternetPermission = true;
@@ -99,7 +100,7 @@ namespace MadBajaj.EditorTools
             Physics.gravity = new Vector3(0, -Track.Gravity, 0); Physics.defaultSolverIterations = 8;
             var ts = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TimeManager.asset")[0]);
             var fixedStep = ts.FindProperty("Fixed Timestep"); if (fixedStep.propertyType == SerializedPropertyType.Float) { fixedStep.floatValue = 1f / 60f; ts.ApplyModifiedPropertiesWithoutUndo(); } else Time.fixedDeltaTime = 1f / 60f;
-            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Game/Art/UI/AppIcon.png"); if (icon) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            StoreArt.ApplyIcons();
         }
 
         static void AdMob()
@@ -180,23 +181,6 @@ namespace MadBajaj.EditorTools
             ga.bajaj = car; ga.coinBurst = kit.coinBurst; ga.landBurst = kit.landBurst; ga.crashBurst = kit.crashBurst; ga.confetti = kit.confetti; EditorUtility.SetDirty(ga);
         }
 
-        /// <summary>Renders the launcher icon from the game's own model.</summary>
-        static void Icon(GameObject display)
-        {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var sky = new Material(Shader.Find("MadBajaj/GradientSky")); sky.SetColor("_Top", UIKit.Hex(0xFF5A1F)); sky.SetColor("_Mid", UIKit.Hex(0xFFD23F)); sky.SetColor("_Bottom", UIKit.Hex(0xFF8A1F)); sky.SetColor("_SunColor", UIKit.Hex(0xFFF3B0)); sky.SetVector("_SunDir", new Vector3(0, .02f, 1)); sky.SetFloat("_SunSize", .11f);
-            RenderSettings.skybox = sky; RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.75f, .72f, .8f);
-            var l = new GameObject("L").AddComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.25f; l.transform.eulerAngles = new Vector3(38, 25, 0);
-            var car = (GameObject)Object.Instantiate(display); car.transform.rotation = Quaternion.Euler(-14, 150, -12); foreach (var t in car.GetComponentsInChildren<TrailRenderer>()) t.enabled = false;
-            car.transform.position = -(car.transform.rotation * new Vector3(0, 1.05f, .1f));
-            foreach (var r in car.GetComponent<BajajVisual>().painted) r.sharedMaterials = r.sharedMaterials.Select(_ => AssetDatabase.LoadAssetAtPath<Material>(Gen + "Materials/Skin_Blue.mat")).ToArray();
-            var cam = new GameObject("C").AddComponent<Camera>(); cam.transform.position = new Vector3(0, 0, -8); cam.fieldOfView = 24; cam.clearFlags = CameraClearFlags.Skybox;
-            var rt = new RenderTexture(1024, 1024, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 8 }; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
-            var tex = new Texture2D(1024, 1024, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1024, 1024), 0, 0); tex.Apply(); RenderTexture.active = null;
-            const string path = "Assets/_Game/Art/UI/AppIcon.png"; File.WriteAllBytes(path, tex.EncodeToPNG()); AssetDatabase.ImportAsset(path);
-            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { AssetDatabase.LoadAssetAtPath<Texture2D>(path) }, IconKind.Any); cam.targetTexture = null;
-        }
-
         /// <summary>Writes the AdMob dependencies into Assets/Plugins/Android/mainTemplate.gradle.</summary>
         static void ResolveAndroid()
         {
@@ -216,7 +200,7 @@ namespace MadBajaj.EditorTools
             Directory.CreateDirectory("Builds");
             var r = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes.Select(s => s.path).ToArray(), path, target, opt);
             Debug.Log($"PROBE build {path} {r.summary.result} {r.summary.totalSize / 1048576f:0.0} MB errors {r.summary.totalErrors}");
-            if (Application.isBatchMode && r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(2);
+            if (Application.isBatchMode && r.summary.result != BuildResult.Succeeded) throw new System.Exception("Build failed");
         }
 
         public static void BuildWindowsTest() => Make(BuildTarget.StandaloneWindows64, "Builds/Win/MadBajaj.exe", BuildOptions.Development);
@@ -225,8 +209,35 @@ namespace MadBajaj.EditorTools
         [MenuItem("Tools/Mad Bajaj/Build Test APK (test ads)")]
         public static void BuildTestApk() { ResolveAndroid(); EditorUserBuildSettings.buildAppBundle = false; Make(BuildTarget.Android, "Builds/MadBajaj-test.apk", BuildOptions.Development); }
 
-        /// <summary>Release bundle for Google Play with live ads. Set your keystore in Player Settings first.</summary>
+        /// <summary>
+        /// Release bundle for Google Play with live ads. Signs with the keystore in Player Settings, or with the environment
+        /// variables MB_KEYSTORE, MB_KEYSTORE_PASS, MB_KEY_ALIAS and MB_KEY_PASS so no secret has to be stored in the project.
+        /// </summary>
         [MenuItem("Tools/Mad Bajaj/Build Release AAB (live ads)")]
-        public static void BuildReleaseAab() { ResolveAndroid(); EditorUserBuildSettings.buildAppBundle = true; Make(BuildTarget.Android, "Builds/MadBajaj.aab", BuildOptions.None); }
+        public static void BuildReleaseAab()
+        {
+            string Env(string n) => System.Environment.GetEnvironmentVariable(n);
+            string store = Env("MB_KEYSTORE"); bool env = !string.IsNullOrEmpty(store);
+            var old = (PlayerSettings.Android.useCustomKeystore, PlayerSettings.Android.keystoreName, PlayerSettings.Android.keyaliasName);
+            if (env)
+            {
+                PlayerSettings.Android.useCustomKeystore = true; PlayerSettings.Android.keystoreName = store; PlayerSettings.Android.keystorePass = Env("MB_KEYSTORE_PASS");
+                PlayerSettings.Android.keyaliasName = Env("MB_KEY_ALIAS"); PlayerSettings.Android.keyaliasPass = Env("MB_KEY_PASS") ?? Env("MB_KEYSTORE_PASS");
+            }
+            else if (!PlayerSettings.Android.useCustomKeystore) { Debug.LogError("Set your keystore in Player Settings > Publishing Settings first; Google Play rejects debug-signed bundles."); if (Application.isBatchMode) EditorApplication.Exit(3); return; }
+            try { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageName); StoreArt.ApplyIcons(); ResolveAndroid(); EditorUserBuildSettings.buildAppBundle = true; Make(BuildTarget.Android, "Builds/MadBajaj.aab", BuildOptions.None); }
+            finally
+            {
+                if (env)
+                {
+                    (PlayerSettings.Android.useCustomKeystore, PlayerSettings.Android.keystoreName, PlayerSettings.Android.keyaliasName) = old;
+                    PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = ""; AssetDatabase.SaveAssets();
+                }
+            }
+        }
+
+        /// <summary>Regenerates everything, renders raw store art and makes a clean desktop build for screenshots.</summary>
+        public static void AllAndStoreCapture() { All(); StoreArt.Render(); BuildCapture(); }
+        public static void BuildCapture() => Make(BuildTarget.StandaloneWindows64, "Builds/WinShots/MadBajaj.exe", BuildOptions.None);
     }
 }

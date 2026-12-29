@@ -11,12 +11,16 @@ namespace MadBajaj
         void Awake() => home = transform.position;
         void OnTriggerEnter(Collider c)
         {
-            if (!busy && c.GetComponentInParent<BajajController>()) StartCoroutine(Fall());
+            var car = busy ? null : c.GetComponentInParent<BajajController>();
+            // Give a slow car (just restarted from a checkpoint) enough time to get across.
+            if (car) StartCoroutine(Fall(Mathf.Clamp(10f / Mathf.Max(car.Body.linearVelocity.magnitude, 1f), delay, 1.8f)));
         }
-        IEnumerator Fall()
+        /// <summary>Puts the tile back at once, when the player restarts from a checkpoint.</summary>
+        public void Restore() { StopAllCoroutines(); transform.position = home; busy = false; }
+        IEnumerator Fall(float wait)
         {
             busy = true;
-            for (float t = 0; t < delay; t += Time.deltaTime)
+            for (float t = 0; t < wait; t += Time.deltaTime)
             {
                 transform.position = home + Random.insideUnitSphere * 0.05f;
                 yield return null;

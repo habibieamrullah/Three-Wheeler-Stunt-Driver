@@ -33,7 +33,9 @@ namespace MadBajaj
 
         Hud hud;
         Vector3 respawnPos; Quaternion respawnRot; int respawnIndex;
-        int nextHint; bool revived, respawning;
+        int nextHint; bool revived, respawning; float stuckAt, stuckTime;
+        /// <summary>Automatic resets after getting stuck.</summary>
+        public int Resets { get; private set; }
 
         void Awake()
         {
@@ -78,6 +80,10 @@ namespace MadBajaj
                 hud.Hint(Save.T(hints[nextHint].id, hints[nextHint].en)); nextHint++;
             }
             if (!respawning && Car.transform.position.y < path.FloorAround(Index) - 9f) Crash();
+
+            // Wedged in a gap or against an obstacle: gas is held but nothing moves. Reset without taking a life.
+            if (respawning || Car.Throttle < .1f || Mathf.Abs(d - stuckAt) > 3f) { stuckAt = d; stuckTime = 0; }
+            else if ((stuckTime += Time.deltaTime) > 3.5f) { stuckTime = 0; Crash(true); }
         }
 
         public void OnCoin() { Save.Coins++; hud.CoinTick(); }
@@ -118,10 +124,11 @@ namespace MadBajaj
             AudioManager.Play("Checkpoint"); hud.Big("CHECKPOINT", UIKit.Green, 1f, 90, -40); Car.AddNitro(.2f);
         }
 
-        public void Crash()
+        public void Crash(bool free = false)
         {
             if (!Playing || respawning) return;
-            respawning = true; Deaths++; Lives--;
+            respawning = true;
+            if (!free) { Deaths++; Lives--; } else Resets++;
             Car.InputEnabled = false;
             GameAssets.Burst(GameAssets.I.crashBurst, Car.transform.position, Quaternion.identity);
             AudioManager.Play("Crash"); cam.Shake(1f);
