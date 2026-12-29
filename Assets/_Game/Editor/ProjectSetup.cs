@@ -17,6 +17,9 @@ namespace MadBajaj.EditorTools
     public static class ProjectSetup
     {
         public const string AdMobAndroidAppId = "ca-app-pub-5796843895531667~7332994417";
+        public const string Version = "3.0.0";
+        /// <summary>Must go up with every upload to Google Play.</summary>
+        public const int VersionCode = 5;
         /// <summary>Permanent once the app is uploaded to Google Play.</summary>
         public const string PackageName = "com.ciihuy.madbajaiy";
         const string Gen = Kit.Root + "/";
@@ -90,7 +93,7 @@ namespace MadBajaj.EditorTools
 
         static void Player()
         {
-            PlayerSettings.companyName = "CiihuyCom Games"; PlayerSettings.productName = "Mad Bajaj"; PlayerSettings.bundleVersion = "2.0.0"; PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.companyName = "CiihuyCom Games"; PlayerSettings.productName = "Mad Bajaj"; PlayerSettings.bundleVersion = Version; PlayerSettings.Android.bundleVersionCode = VersionCode; PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageName);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation; PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
@@ -214,7 +217,13 @@ namespace MadBajaj.EditorTools
         /// variables MB_KEYSTORE, MB_KEYSTORE_PASS, MB_KEY_ALIAS and MB_KEY_PASS so no secret has to be stored in the project.
         /// </summary>
         [MenuItem("Tools/Mad Bajaj/Build Release AAB (live ads)")]
-        public static void BuildReleaseAab()
+        public static void BuildReleaseAab() => Release(true);
+
+        /// <summary>Signed APK with live ads, for sharing outside Google Play.</summary>
+        [MenuItem("Tools/Mad Bajaj/Build Release APK (live ads)")]
+        public static void BuildReleaseApk() => Release(false);
+
+        static void Release(bool bundle)
         {
             string Env(string n) => System.Environment.GetEnvironmentVariable(n);
             string store = Env("MB_KEYSTORE"); bool env = !string.IsNullOrEmpty(store);
@@ -225,7 +234,7 @@ namespace MadBajaj.EditorTools
                 PlayerSettings.Android.keyaliasName = Env("MB_KEY_ALIAS"); PlayerSettings.Android.keyaliasPass = Env("MB_KEY_PASS") ?? Env("MB_KEYSTORE_PASS");
             }
             else if (!PlayerSettings.Android.useCustomKeystore) { Debug.LogError("Set your keystore in Player Settings > Publishing Settings first; Google Play rejects debug-signed bundles."); if (Application.isBatchMode) EditorApplication.Exit(3); return; }
-            try { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageName); StoreArt.ApplyIcons(); ResolveAndroid(); EditorUserBuildSettings.buildAppBundle = true; Make(BuildTarget.Android, "Builds/MadBajaj.aab", BuildOptions.None); }
+            try { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageName); PlayerSettings.bundleVersion = Version; PlayerSettings.Android.bundleVersionCode = VersionCode; StoreArt.ApplyIcons(); ResolveAndroid(); EditorUserBuildSettings.buildAppBundle = bundle; Make(BuildTarget.Android, bundle ? "Builds/MadBajaj.aab" : "Builds/MadBajaj.apk", BuildOptions.None); }
             finally
             {
                 if (env)

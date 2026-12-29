@@ -36,6 +36,8 @@ Unity **6000.3.13f1** with Android Build Support. Open this folder in Unity Hub,
 ## Build
 
 - **Tools > Mad Bajaj > Build Test APK** makes `Builds/MadBajaj-test.apk` with test ads.
+- Version and build number: `Version` and `VersionCode` in `ProjectSetup.cs`. Raise `VersionCode` for every upload.
+- **Tools > Mad Bajaj > Build Release APK** makes a signed `Builds/MadBajaj.apk` with live ads.
 - **Tools > Mad Bajaj > Build Release AAB** makes `Builds/MadBajaj.aab` with live ads. Set your keystore in Player Settings first, and never commit it. For command-line builds, set `MB_KEYSTORE`, `MB_KEYSTORE_PASS` and `MB_KEY_ALIAS` instead.
 - Package name: `com.ciihuy.madbajaiy` (set in `ProjectSetup.cs`). It is permanent after the first upload.
 - Google Play texts and graphics: `StoreListing/`
